@@ -1,0 +1,39 @@
+server:
+  port: 8180
+
+spring:
+  datasource:
+    # TDengine 配置 (历史数据) - 使用 REST 驱动（无需安装客户端）
+    driver-class-name: com.taosdata.jdbc.rs.RestfulDriver
+    url: jdbc:TAOS-RS://47.119.186.130:6041/ems_db?timezone=Asia/Shanghai&batchfetch=true
+    username: root
+    password: taosdata
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      database: 0
+      password: wfcst@gwV654045
+      timeout: 2000
+
+    
+    # MySQL 配置 (基础信息 - 可选，若要使用需在代码中配置多数据源或替换上面的 TDengine)
+    # 注意：当前 Spring Boot 默认只配置了一个 DataSource。
+    # 如果你想把基础信息存 MySQL，历史数据存 TDengine，通常需要配置多数据源。
+    # 为了演示简单，这里只保留 TDengine 作为主数据源。
+    # 下面是 MySQL 的配置备忘：
+    # driver-class-name: com.mysql.cj.jdbc.Driver
+    # url: jdbc:mysql://localhost:3306/ems_demo?useSSL=false&serverTimezone=Asia/Shanghai
+    # username: root
+    # password: WindeyXT@2022
+
+modbus:
+  host: 10.40.129.11        # 改成现场4G公网IP或路由器映射的IP
+  port: 502              # Modbus端口
+  slave-id: 1            # PCS从站ID
+  read-interval-seconds: 3   # 采集周期(秒)
+
+logging:
+  level:
+    com.ems: debug
+
