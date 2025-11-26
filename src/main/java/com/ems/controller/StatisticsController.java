@@ -33,6 +33,11 @@ public class StatisticsController {
      */
     @GetMapping("/wind/hourly")
     public List<Map<String, Object>> getHourlyWindStats(@RequestParam(defaultValue = "24") int hours) {
+        // 参数验证
+        if (hours <= 0 || hours > 24 * 30) {
+            hours = 24; // 设置默认值
+        }
+        
         String sql = """
             SELECT 
                 _wstart AS hour,
@@ -41,34 +46,34 @@ public class StatisticsController {
                 AVG(temperature) AS avg_temp,
                 AVG(humidity) AS avg_humidity
             FROM wind_tower_1
-            WHERE ts >= NOW - ?h
+            WHERE ts >= NOW - %dh
             INTERVAL(1h)
             ORDER BY hour DESC
-            """;
+            """.formatted(hours);
         
-        return jdbc.queryForList(sql, hours);
+        return jdbc.queryForList(sql);
     }
 
-    /**
-     * 按天统计发电量和功率
-     * @param days 查询最近N天，默认30天
-     */
     @GetMapping("/power/daily")
-    public List<Map<String, Object>> getDailyPowerStats(@RequestParam(defaultValue = "30") int days) {
+    public List<Map<String, Object>> getDailyPowerStats(@RequestParam(defaultValue = "7") int days) {
+        // 参数验证
+        if (days <= 0 || days > 365) {
+            days = 7; // 设置默认值或抛出异常
+        }
+
         String sql = """
-            SELECT 
-                _wstart AS day,
-                MAX(day_energy) - MIN(day_energy) AS daily_energy,
-                AVG(active_power) AS avg_power,
-                MAX(active_power) AS max_power,
-                MIN(active_power) AS min_power
-            FROM substation_1
-            WHERE ts >= NOW - ?d
-            INTERVAL(1d)
-            ORDER BY day DESC
-            """;
-        
-        return jdbc.queryForList(sql, days);
+        SELECT 
+            _wstart AS day,
+            AVG(active_power) AS avg_power,
+            MAX(active_power) AS max_power,
+            MIN(active_power) AS min_power
+        FROM substation_1
+        WHERE ts >= NOW - %dd
+        INTERVAL(1d)
+        ORDER BY day DESC
+        """.formatted(days);
+
+        return jdbc.queryForList(sql);
     }
 
     /**
@@ -77,18 +82,23 @@ public class StatisticsController {
      */
     @GetMapping("/power/monthly")
     public List<Map<String, Object>> getMonthlyPowerStats(@RequestParam(defaultValue = "12") int months) {
+        // 参数验证
+        if (months <= 0 || months > 365) {
+            months = 12; // 设置默认值
+        }
+        
         String sql = """
             SELECT 
                 _wstart AS month,
                 MAX(month_energy) - MIN(month_energy) AS monthly_energy,
                 AVG(active_power) AS avg_power
             FROM substation_1
-            WHERE ts >= NOW - ?d
+            WHERE ts >= NOW - %dd
             INTERVAL(30d)
             ORDER BY month DESC
-            """;
-        
-        return jdbc.queryForList(sql, months * 30);
+            """.formatted(months * 30);
+
+        return jdbc.queryForList(sql);
     }
 
     /**
